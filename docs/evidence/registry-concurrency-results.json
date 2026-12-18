@@ -1,0 +1,18 @@
+﻿{
+  "success": true,
+  "status": "REGISTRY_LOCK_TEST_PASSED",
+  "concurrentAttempts": 10,
+  "successfulClaims": 1,
+  "rejectedClaims": 9,
+  "invalidOwnerRejected": true,
+  "activeLockProtected": true,
+  "legitimateReleaseSuccessful": true,
+  "reacquisitionSuccessful": true,
+  "staleOwnerRejected": true,
+  "finalCleanupSuccessful": true,
+  "jiraIssuesCreated": 0,
+  "manufacturingRecordsModified": false,
+  "specificationRevisionsCreated": 0,
+  "foodSafetyApproval": false,
+  "productReleaseAuthorized": false
+}

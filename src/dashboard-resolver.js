@@ -1,0 +1,240 @@
+import {
+    prepareSpecificationRegistration,
+    executeSpecificationRegistration
+} from "./secure-specification.js";
+
+import { prepareQACreation, executeQACreation } from "./secure-qa.js";
+import { requireCapability } from "./authorization-guard.js";
+import { getUserCapabilities } from "./authorization.js";
+
+import Resolver from "@forge/resolver";
+
+import {
+    auditedAnalyzeSupplierChange,
+    auditedCreateQAIssues,
+    auditedSimulateAllergenChange,
+    auditedValidateQAWorkflow,
+    auditedInitializeDataset,
+    auditedRegisterSpecificationChange
+} from "./audited-handlers.js";
+
+import {
+    inspectManufacturingDataset
+} from "./allertrace-mcp.js";
+
+import {
+    getSpecificationHistory
+} from "./specifications.js";
+
+import {
+    getAuditHistory
+} from "./audit.js";
+
+import {
+    getStoredDataset
+} from "./storage.js";
+
+
+const resolver = new Resolver();
+
+function defineProtectedRead(name, handler) {
+    resolver.define(
+        name,
+        requireCapability("canRead", handler)
+    );
+}
+
+
+// ==========================================
+// DASHBOARD HEALTH CHECK
+// ==========================================
+
+resolver.define("healthCheck", async () => {
+    return {
+        success: true,
+        application: "AllerTrace",
+        version: "1.0.0",
+        backendStatus: "CONNECTED",
+        storageProvider: "ATLASSIAN_FORGE_KVS",
+        dataMode: "PERSISTENT_DEMO_DATA",
+        timestamp: new Date().toISOString(),
+        foodSafetyApproval: false
+    };
+});
+
+
+// ==========================================
+// MANUFACTURING DATASET
+// ==========================================
+
+defineProtectedRead("getManufacturingDataset", async () => {
+    try {
+        const record = await getStoredDataset();
+
+        if (!record) {
+            return {
+                success: false,
+                status: "DATASET_NOT_INITIALIZED"
+            };
+        }
+
+        return {
+            success: true,
+            datasetVersion: record.datasetVersion,
+            dataMode: record.dataMode,
+            dataset: record.dataset,
+            updatedAt: record.updatedAt,
+            foodSafetyApproval: false
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            status: "DATASET_READ_FAILED",
+            error: error.message
+        };
+    }
+});
+
+
+// ==========================================
+// DATASET STATISTICS
+// ==========================================
+
+defineProtectedRead("getDatasetStatistics", async () => {
+    return await inspectManufacturingDataset();
+});
+
+
+// ==========================================
+// SUPPLIER IMPACT ANALYSIS
+// ==========================================
+
+defineProtectedRead("analyzeSupplierChange", async ({ payload }) => {
+    return await auditedAnalyzeSupplierChange(payload);
+});
+
+
+// ==========================================
+// WHAT-IF SIMULATION
+// ==========================================
+
+defineProtectedRead("simulateAllergenChange", async ({ payload }) => {
+    return await auditedSimulateAllergenChange(payload);
+});
+
+
+// ==========================================
+// LIVE QA WORKFLOW VALIDATION
+// ==========================================
+
+defineProtectedRead("validateQAWorkflow", async ({ payload }) => {
+    return await auditedValidateQAWorkflow(payload);
+});
+
+
+// ==========================================
+// SPECIFICATION HISTORY
+// ==========================================
+
+defineProtectedRead("getSpecificationHistory", async ({ payload }) => {
+    return await getSpecificationHistory(payload);
+});
+
+
+// ==========================================
+// AUDIT HISTORY
+// ==========================================
+
+defineProtectedRead("getAuditHistory", async ({ payload }) => {
+    return await getAuditHistory(payload);
+});
+
+
+// ==========================================
+// DASHBOARD OVERVIEW
+// ==========================================
+
+defineProtectedRead("getDashboardOverview", async ({ payload }) => {
+    try {
+        const supplierId = payload?.supplierId || "SUP-104";
+        const ingredientId = payload?.ingredientId || "ING-104";
+
+        const [statistics, specifications, audit] =
+            await Promise.all([
+                inspectManufacturingDataset(),
+
+                getSpecificationHistory({
+                    supplierId,
+                    ingredientId
+                }),
+
+                getAuditHistory({
+                    supplierId,
+                    ingredientId,
+                    limit: 10
+                })
+            ]);
+
+        return {
+            success: true,
+            generatedAt: new Date().toISOString(),
+
+            statistics,
+            specifications,
+            audit,
+
+            partialData: [
+                statistics,
+                specifications,
+                audit
+            ].some(result => result.success !== true),
+
+            foodSafetyApproval: false,
+            productReleaseAuthorized: false
+        };
+
+    } catch (error) {
+        return {
+            success: false,
+            status: "OVERVIEW_LOAD_FAILED",
+            error: error.message
+        };
+    }
+});
+
+
+resolver.define("getUserCapabilities", async ({ context }) => {
+    return await getUserCapabilities(context);
+});
+
+resolver.define("prepareQACreation", async ({ payload, context }) => {
+    return await prepareQACreation(payload, context);
+});
+
+resolver.define("executeQACreation", async ({ payload, context }) => {
+    return await executeQACreation(payload, context);
+});
+
+resolver.define(
+    "prepareSpecificationRegistration",
+    async ({ payload, context }) => {
+        return await prepareSpecificationRegistration(
+            payload,
+            context
+        );
+    }
+);
+
+resolver.define(
+    "executeSpecificationRegistration",
+    async ({ payload, context }) => {
+        return await executeSpecificationRegistration(
+            payload,
+            context
+        );
+    }
+);
+
+export const handler = resolver.getDefinitions();
+

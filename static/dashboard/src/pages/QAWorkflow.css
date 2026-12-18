@@ -1,0 +1,155 @@
+
+.qa-config {
+    margin-bottom: 22px;
+}
+
+.qa-section {
+    margin-top: 22px;
+}
+
+.qa-progress-layout {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+    padding: 12px;
+}
+
+.qa-progress-ring {
+    width: 160px;
+    flex-shrink: 0;
+}
+
+.qa-progress-layout h2 {
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    margin: 0 0 10px;
+}
+
+.qa-progress-layout p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.qa-task-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 0;
+    border-bottom: 1px solid #edf0f4;
+}
+
+.qa-task-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    background: #f8fafc;
+    flex-shrink: 0;
+}
+
+.qa-task-description {
+    flex: 1;
+    min-width: 0;
+}
+
+.qa-task-description strong {
+    display: block;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.qa-task-description small {
+    display: block;
+    color: #64748b;
+    font-size: 11px;
+    margin-top: 6px;
+}
+
+.qa-state {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 7px 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.qa-no-blockers {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 18px;
+    border-radius: 8px;
+    background: #f0fdfa;
+    color: #0f766e;
+    font-size: 13px;
+}
+
+.qa-blocker {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin-top: 12px;
+    border: 1px solid #fecdd3;
+    background: #fff1f2;
+    color: #be123c;
+    border-radius: 8px;
+}
+
+.qa-blocker svg {
+    flex-shrink: 0;
+}
+
+.qa-blocker strong {
+    font-size: 12px;
+}
+
+.qa-blocker p {
+    font-size: 12px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    margin-bottom: 0;
+}
+
+.qa-restricted {
+    color: #b45309;
+}
+
+.qa-diagnostics {
+    margin-top: 20px;
+    font-size: 12px;
+    color: #64748b;
+}
+
+.qa-diagnostics summary {
+    cursor: pointer;
+}
+
+.qa-diagnostics pre {
+    background: #101b2d;
+    color: #d5e0ed;
+    padding: 20px;
+    border-radius: 8px;
+    max-height: 400px;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+    .qa-progress-layout {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .qa-task-row {
+        flex-wrap: wrap;
+    }
+
+    .qa-state {
+        font-size: 10px;
+    }
+}

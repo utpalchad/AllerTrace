@@ -1,0 +1,256 @@
+﻿.intelligence-graph {
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.intelligence-graph-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px 18px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.intelligence-graph-toolbar > div {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+    color: #0f766e;
+}
+
+.intelligence-graph-toolbar > span {
+    font-size: 11px;
+    font-weight: 600;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.intelligence-graph-columns {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 12px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.intelligence-graph-columns span {
+    text-align: center;
+    text-transform: uppercase;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    color: #64748b;
+}
+
+.intelligence-graph .impact-graph {
+    height: 540px;
+    border: none;
+    border-radius: 0;
+    background: #f8fafc;
+}
+
+.intelligence-node {
+    position: relative;
+    width: 230px;
+    padding: 15px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 13px;
+    background: #ffffff;
+    color: #172334;
+    box-shadow: 0 4px 15px #0f172a08;
+    transition:
+        border-color 160ms,
+        box-shadow 160ms;
+}
+
+.entity-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.entity-icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: #e7f6f3;
+    color: #0f766e;
+    flex-shrink: 0;
+}
+
+.entity-identity {
+    flex: 1;
+    min-width: 0;
+}
+
+.entity-identity span {
+    display: block;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: #64748b;
+}
+
+.entity-identity small {
+    display: block;
+    font-size: 11px;
+    color: #334155;
+    margin-top: 2px;
+}
+
+.entity-name {
+    font-size: 14px;
+    font-weight: 650;
+    line-height: 1.45;
+    margin-top: 13px;
+    overflow-wrap: anywhere;
+}
+
+.entity-ingredient {
+    background: #f0fdfa;
+    border-color: #5eead4;
+}
+
+.entity-allergens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 12px;
+    max-height: 90px;
+    overflow-y: auto;
+}
+
+.entity-allergens span {
+    padding: 4px 7px;
+    font-size: 10px;
+    font-weight: 600;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+}
+
+.entity-added {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.entity-removed {
+    background: #ffedd5;
+    color: #9a3412;
+}
+
+.entity-allergens small {
+    color: #64748b;
+    font-size: 10px;
+}
+
+.entity-product {
+    cursor: pointer;
+    border-color: #99d5cc;
+}
+
+.entity-product:hover {
+    box-shadow: 0 5px 20px #0f766e20;
+}
+
+.entity-product.requires-review {
+    background: #fff7f7;
+    border-color: #f87171;
+}
+
+.requires-review .entity-icon {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.entity-recipe.requires-review {
+    border-color: #fca5a5;
+}
+
+.entity-label {
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 7px;
+    overflow-wrap: anywhere;
+}
+
+.entity-status {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 10px;
+    font-weight: 650;
+    padding: 7px 8px;
+    margin-top: 12px;
+    border-radius: 6px;
+}
+
+.status-review {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.status-normal {
+    color: #0f766e;
+    background: #e7f6f3;
+}
+
+.entity-selected {
+    outline: 3px solid #0f766e;
+    outline-offset: 4px;
+    box-shadow: 0 5px 24px #0f766e25;
+}
+
+.intelligence-node .react-flow__handle {
+    width: 8px;
+    height: 8px;
+    background: #94a3b8;
+    border: 2px solid #ffffff;
+}
+
+.intelligence-graph .react-flow__controls {
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    overflow: hidden;
+    box-shadow: 0 3px 12px #0f172a10;
+}
+
+.intelligence-graph .react-flow__minimap {
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    overflow: hidden;
+}
+
+@media (max-width: 760px) {
+    .intelligence-graph .impact-graph {
+        height: 440px;
+    }
+
+    .intelligence-graph-columns span {
+        font-size: 8px;
+        letter-spacing: 0.3px;
+    }
+
+    .intelligence-graph .react-flow__minimap {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .intelligence-graph .react-flow__edge-path {
+        animation: none !important;
+    }
+
+    .intelligence-node {
+        transition: none;
+    }
+}

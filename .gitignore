@@ -1,0 +1,47 @@
+# Dependencies
+node_modules/
+
+# Generated build files
+dist/
+build/
+coverage/
+.vite/
+
+# Atlassian Forge
+.forge/
+
+# Development backups
+backups/
+*.backup.*
+*.bak.*
+*.bak
+*.backup
+
+# Secrets and credentials
+.env
+.env.*
+!.env.example
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+secrets.json
+
+# Local editor configuration
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Operating system files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.temp
+.cache/

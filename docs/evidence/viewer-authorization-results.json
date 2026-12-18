@@ -1,0 +1,34 @@
+﻿{
+  "success": true,
+  "status": "AUTHORIZATION_TEST_PASSED",
+  "testedRole": "RESTRICTED_VIEWER",
+  "totalTests": 4,
+  "passedTests": 4,
+  "failedTests": 0,
+  "results": [
+    {
+      "endpoint": "prepareQACreation",
+      "success": false,
+      "status": "WRITE_ACCESS_DENIED",
+      "passed": true
+    },
+    {
+      "endpoint": "executeQACreation",
+      "success": false,
+      "status": "WRITE_ACCESS_DENIED",
+      "passed": true
+    },
+    {
+      "endpoint": "prepareSpecificationRegistration",
+      "success": false,
+      "status": "WRITE_ACCESS_DENIED",
+      "passed": true
+    },
+    {
+      "endpoint": "executeSpecificationRegistration",
+      "success": false,
+      "status": "WRITE_ACCESS_DENIED",
+      "passed": true
+    }
+  ]
+}
