@@ -1,4 +1,13 @@
 import {
+    validateManufacturingDataset
+} from "./manufacturing-validation.js";
+
+import {
+    convertManufacturingCSV
+} from "./manufacturing-import.js";
+
+
+import {
     getProjectSetupStatus,
     configureQAProject
 } from "./project-config.js";
@@ -275,6 +284,46 @@ resolver.define(
     "configureQAProject",
     async ({ payload, context }) => {
         return await configureQAProject(payload, context);
+    }
+);
+
+defineProtectedRead(
+    "validateManufacturingData",
+    async () => {
+        const record = await getStoredDataset();
+
+        if (!record) {
+            return {
+                success: false,
+                status: "DATASET_NOT_INITIALIZED"
+            };
+        }
+
+        return {
+            ...validateManufacturingDataset(record.dataset),
+            datasetVersion: record.datasetVersion
+        };
+    }
+);
+
+resolver.define(
+    "previewManufacturingImport",
+    async ({ payload, context }) => {
+        const access = await getUserCapabilities(context);
+
+        if (
+            access.success !== true ||
+            access.authenticated !== true ||
+            access.canInitializeDataset !== true
+        ) {
+            return {
+                success: false,
+                status: "WRITE_ACCESS_DENIED",
+                recordsModified: false
+            };
+        }
+
+        return convertManufacturingCSV(payload);
     }
 );
 
