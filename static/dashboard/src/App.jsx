@@ -1,3 +1,4 @@
+import SetupWizard from "./components/SetupWizard";
 
 
 
@@ -392,6 +393,8 @@ export default function App() {
                                 </button>
 
                             </section>
+
+                            <SetupWizard onComplete={loadOverview} />
 
                             <CommandCentre onNavigate={setActivePage} />
 

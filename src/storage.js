@@ -104,7 +104,27 @@ export async function initializeDataset(seedData) {
         dataset: JSON.parse(JSON.stringify(seedData))
     };
 
-    await kvs.set(STORAGE_KEYS.DATASET, record);
+    try {
+        await kvs.set(
+            STORAGE_KEYS.DATASET,
+            record,
+            {
+                keyPolicy: "FAIL_IF_EXISTS"
+            }
+        );
+    } catch (error) {
+        const preserved = await getStoredDataset();
+
+        if (preserved) {
+            return {
+                initialized: false,
+                alreadyExists: true,
+                record: preserved
+            };
+        }
+
+        throw error;
+    }
 
     return {
         initialized: true,

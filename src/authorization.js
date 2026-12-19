@@ -1,6 +1,6 @@
-﻿import api, { route } from "@forge/api";
+import api, { route } from "@forge/api";
 
-const QA_PROJECT_KEY = "ATQA";
+import { getQAProjectKey } from "./project-config.js";
 
 export async function getUserCapabilities(context) {
     const denied = {
@@ -26,6 +26,7 @@ export async function getUserCapabilities(context) {
     }
 
     try {
+        const QA_PROJECT_KEY = await getQAProjectKey();
         const response = await api.asUser().requestJira(
             route`/rest/api/3/mypermissions?projectKey=${QA_PROJECT_KEY}&permissions=BROWSE_PROJECTS,CREATE_ISSUES,ADMINISTER_PROJECTS`,
             {

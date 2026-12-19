@@ -374,7 +374,7 @@ export async function analyzeSupplierChange(payload = {}) {
 // ALLERTRACE - Jira QA Issue Creation Engine
 // ==========================================
 
-const QA_PROJECT_KEY = "ATQA";
+import { getQAProjectKey } from "./project-config.js";
 
 // Generate a stable identifier for each QA action.
 function generateActionFingerprint(analysis, action) {
@@ -413,6 +413,7 @@ function createADF(lines) {
 
 // Search Jira for an existing QA action.
 async function findExistingIssue(fingerprint, jiraClient = api.asApp()) {
+  const QA_PROJECT_KEY = await getQAProjectKey();
   const jql =
     `project = "${QA_PROJECT_KEY}" AND labels = "${fingerprint}"`;
 
@@ -526,6 +527,7 @@ function buildQADescription(analysis, action) {
 
 // Create an individual Jira issue.
 async function createJiraQAIssue(analysis, action, fingerprint, jiraClient) {
+  const QA_PROJECT_KEY = await getQAProjectKey();
   const product = analysis.affectedProducts.find(
     item => item.productId === action.productId
   );
@@ -577,6 +579,7 @@ async function createJiraQAIssue(analysis, action, fingerprint, jiraClient) {
 
 // Second MCP tool: create actual QA issues.
 export async function createQAIssues(payload = {}, verifyPlan = null) {
+  const QA_PROJECT_KEY = await getQAProjectKey();
   const jiraClient = api.asUser();
   const createdIssues = [];
   const existingIssues = [];

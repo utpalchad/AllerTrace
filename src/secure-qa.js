@@ -85,6 +85,7 @@ export async function prepareQACreation(
             OPERATION,
             {
                 requestType: "QA_CREATION_V1",
+                projectKey: access.projectKey,
                 input: normalized,
                 planFingerprint
             },
@@ -99,7 +100,7 @@ export async function prepareQACreation(
             success: true,
             status: "QA_CREATION_PREPARED",
 
-            projectKey: "ATQA",
+            projectKey: access.projectKey,
             supplier: analysis.supplier,
             ingredient: analysis.ingredient,
             datasetVersion: analysis.datasetVersion,
@@ -197,6 +198,7 @@ export async function executeQACreation(payload, context) {
 
         if (
             stored?.requestType !== "QA_CREATION_V1" ||
+            stored.projectKey !== access.projectKey ||
             typeof stored.planFingerprint !== "string" ||
             !/^[a-f0-9]{64}$/.test(stored.planFingerprint)
         ) {
@@ -242,7 +244,10 @@ export async function executeQACreation(payload, context) {
             context
         );
 
-        if (!finalAccess.allowed) {
+        if (
+            !finalAccess.allowed ||
+            finalAccess.projectKey !== stored.projectKey
+        ) {
             result = {
                 success: false,
                 status: "WRITE_ACCESS_DENIED"

@@ -1,4 +1,12 @@
 import {
+    getProjectSetupStatus,
+    configureQAProject
+} from "./project-config.js";
+import {
+    prepareDatasetInitialization,
+    executeDatasetInitialization
+} from "./secure-initialization.js";
+import {
     prepareSpecificationRegistration,
     executeSpecificationRegistration
 } from "./secure-specification.js";
@@ -233,6 +241,40 @@ resolver.define(
             payload,
             context
         );
+    }
+);
+
+resolver.define(
+    "prepareDatasetInitialization",
+    async ({ payload, context }) => {
+        return await prepareDatasetInitialization(
+            payload,
+            context
+        );
+    }
+);
+
+resolver.define(
+    "executeDatasetInitialization",
+    async ({ payload, context }) => {
+        return await executeDatasetInitialization(
+            payload,
+            context
+        );
+    }
+);
+
+resolver.define(
+    "getProjectSetupStatus",
+    async ({ context }) => {
+        return await getProjectSetupStatus(context);
+    }
+);
+
+resolver.define(
+    "configureQAProject",
+    async ({ payload, context }) => {
+        return await configureQAProject(payload, context);
     }
 );
 

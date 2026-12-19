@@ -1,4 +1,4 @@
-﻿import { getUserCapabilities } from "./authorization.js";
+import { getUserCapabilities } from "./authorization.js";
 
 const WRITE_CAPABILITIES = Object.freeze({
     "create-qa-issues": "canCreateQA",
@@ -54,6 +54,7 @@ export async function authorizeDashboardWrite(
             operation,
             requiredCapability,
             accountId: context.accountId,
+            projectKey: access.projectKey,
             foodSafetyApproval: false,
             productReleaseAuthorized: false
         };
