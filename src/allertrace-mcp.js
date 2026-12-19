@@ -427,8 +427,8 @@ async function findExistingIssue(fingerprint, jiraClient = api.asApp()) {
       },
       body: JSON.stringify({
         jql,
-        maxResults: 1,
-        fields: ["summary", "status"]
+        maxResults: 2,
+        fields: ["summary", "status", "labels", "project"]
       })
     }
   );
@@ -442,7 +442,35 @@ async function findExistingIssue(fingerprint, jiraClient = api.asApp()) {
 
   const data = await response.json();
 
-  return data.issues?.[0] || null;
+  if (!Array.isArray(data.issues)) {
+    throw new Error("INVALID_JIRA_SEARCH_RESPONSE");
+  }
+
+  if (
+    data.issues.length > 1 ||
+    data.nextPageToken ||
+    data.isLast === false
+  ) {
+    throw new Error("AMBIGUOUS_JIRA_TASK_MATCH");
+  }
+
+  if (data.issues.length === 0) {
+    return null;
+  }
+
+  const issue = data.issues[0];
+
+  if (
+    typeof issue.key !== "string" ||
+    !issue.key.startsWith(QA_PROJECT_KEY + "-") ||
+    issue.fields?.project?.key !== QA_PROJECT_KEY ||
+    !Array.isArray(issue.fields?.labels) ||
+    !issue.fields.labels.includes(fingerprint)
+  ) {
+    throw new Error("JIRA_TASK_IDENTITY_MISMATCH");
+  }
+
+  return issue;
 }
 
 
@@ -526,8 +554,62 @@ function buildQADescription(analysis, action) {
 
 
 // Create an individual Jira issue.
+async function resolveTaskIssueTypeId(projectKey, jiraClient) {
+  let startAt = 0;
+
+  for (let page = 0; page < 20; page++) {
+    const response = await jiraClient.requestJira(
+      route`/rest/api/3/issue/createmeta/${projectKey}/issuetypes?startAt=${startAt}&maxResults=50`,
+      {
+        headers: {
+          Accept: "application/json"
+        }
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `Jira issue type lookup failed (${response.status})`
+      );
+    }
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.issueTypes)) {
+      throw new Error("Invalid Jira issue type metadata.");
+    }
+
+    const task = data.issueTypes.find(
+      item =>
+        (item.untranslatedName || item.name) === "Task" &&
+        item.subtask === false &&
+        item.hierarchyLevel === 0
+    );
+
+    if (task && typeof task.id === "string" && /^\d+$/.test(task.id)) {
+      return task.id;
+    }
+
+    startAt += data.issueTypes.length;
+
+    if (
+      data.issueTypes.length === 0 ||
+      startAt >= data.total
+    ) {
+      break;
+    }
+  }
+
+  throw new Error("Task issue type unavailable in configured project.");
+}
+
 async function createJiraQAIssue(analysis, action, fingerprint, jiraClient) {
   const QA_PROJECT_KEY = await getQAProjectKey();
+
+  const taskIssueTypeId = await resolveTaskIssueTypeId(
+    QA_PROJECT_KEY,
+    jiraClient
+  );
   const product = analysis.affectedProducts.find(
     item => item.productId === action.productId
   );
@@ -550,7 +632,7 @@ async function createJiraQAIssue(analysis, action, fingerprint, jiraClient) {
             key: QA_PROJECT_KEY
           },
           issuetype: {
-            name: "Task"
+            id: taskIssueTypeId
           },
           summary,
           description: buildQADescription(analysis, action),
@@ -657,6 +739,14 @@ if (analysis.status === "NO_DECLARATION_CHANGE_DETECTED") {
         });
 
       } catch (error) {
+        console.error("QA action failed", {
+          actionId: action.actionId,
+          projectKey: QA_PROJECT_KEY,
+          errorCategory: String(error?.message || "")
+            .match(/^Jira (search|creation) failed \(\d{3}\)/)?.[0]
+            || "INTERNAL_QA_ACTION_ERROR"
+        });
+
         failedActions.push({
           actionId: action.actionId,
           error: error.message

@@ -59,7 +59,27 @@ export default function SetupWizard({ onComplete }) {
                 throw new Error("Unable to verify dataset status.");
             }
 
-            setPhase(stats.initialized ? "ready" : "setup");
+            if (stats.initialized === true) {
+                setPhase("ready");
+                return;
+            }
+
+            if (
+                stats.initialized === false &&
+                stats.storageStatus === "NOT_INITIALIZED"
+            ) {
+                setPhase("setup");
+                return;
+            }
+
+            throw new Error(
+                "Unexpected dataset status: " +
+                JSON.stringify({
+                    initialized: stats.initialized ?? null,
+                    storageStatus: stats.storageStatus ?? null,
+                    status: stats.status ?? null
+                })
+            );
 
         } catch (err) {
             setError(err.message || "Workspace verification failed.");
