@@ -5,6 +5,7 @@ import { prepareConfirmation } from "./confirmation.js";
 import { analyzeSupplierChange } from "./allertrace-mcp.js";
 
 const OPERATION = "create-qa-issues";
+const RECOVERY_OPERATION = "recover-qa-operation";
 
 export function generateQAPlanFingerprint(analysis) {
     const plan = {
@@ -78,13 +79,48 @@ export async function prepareQACreation(
             };
         }
 
+        const operationState = await inspectQAOperation(
+            normalized,
+            analysis.specificationComparison.previousVersion
+        );
+
+        if (!operationState.success) {
+            return {
+                success: false,
+                status: operationState.status,
+                confirmationRequired: false,
+                jiraIssuesCreated: 0,
+                foodSafetyApproval: false,
+                productReleaseAuthorized: false
+            };
+        }
+
+        const recoveryRequested = false;
+
+        if (operationState.status !== "NOT_STARTED") {
+            return {
+                success: false,
+                status: "QA_OPERATION_ALREADY_EXISTS",
+                operationState,
+                confirmationRequired: false,
+                jiraIssuesCreated: 0,
+                foodSafetyApproval: false,
+                productReleaseAuthorized: false,
+                message:
+                    "An existing QA operation requires workflow verification."
+            };
+        }
+
         const planFingerprint =
             generateQAPlanFingerprint(analysis);
 
         const confirmation = await prepareConfirmation(
             OPERATION,
             {
-                requestType: "QA_CREATION_V1",
+                requestType: recoveryRequested
+                    ? "QA_RECOVERY_V1"
+                    : "QA_CREATION_V1",
+                projectKey: access.projectKey,
                 input: normalized,
                 planFingerprint
             },
@@ -97,9 +133,16 @@ export async function prepareQACreation(
 
         return {
             success: true,
-            status: "QA_CREATION_PREPARED",
+            status: recoveryRequested
+                ? "QA_RECOVERY_PREPARED"
+                : "QA_CREATION_PREPARED",
+            recoveryRequested,
+            operationState,
+            recoveryNotice: recoveryRequested
+                ? "Existing Jira tasks must be checked before missing tasks can be created."
+                : null,
 
-            projectKey: "ATQA",
+            projectKey: access.projectKey,
             supplier: analysis.supplier,
             ingredient: analysis.ingredient,
             datasetVersion: analysis.datasetVersion,
@@ -148,7 +191,8 @@ import { consumeConfirmation } from "./confirmation.js";
 import { createQAIssues } from "./allertrace-mcp.js";
 import {
     claimQAOperation,
-    finalizeQAOperation
+    finalizeQAOperation,
+    inspectQAOperation
 } from "./qa-operation-lock.js";
 import { safeRecordAuditEvent } from "./audit.js";
 
@@ -197,6 +241,7 @@ export async function executeQACreation(payload, context) {
 
         if (
             stored?.requestType !== "QA_CREATION_V1" ||
+            stored.projectKey !== access.projectKey ||
             typeof stored.planFingerprint !== "string" ||
             !/^[a-f0-9]{64}$/.test(stored.planFingerprint)
         ) {
@@ -242,7 +287,10 @@ export async function executeQACreation(payload, context) {
             context
         );
 
-        if (!finalAccess.allowed) {
+        if (
+            !finalAccess.allowed ||
+            finalAccess.projectKey !== stored.projectKey
+        ) {
             result = {
                 success: false,
                 status: "WRITE_ACCESS_DENIED"

@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { invoke, router } from "@forge/bridge";
 import {
     ShieldCheck,
@@ -93,6 +93,33 @@ export default function SecureQACreation({
                     newAllergens
                 }
             );
+
+            if (
+                response.operationState &&
+                response.operationState.status !== "NOT_STARTED"
+            ) {
+                const state = response.operationState;
+
+                const completed =
+                    state.status === "COMPLETED" ||
+                    state.status === "RECOVERED";
+
+                setResult({
+                    success: completed,
+                    status: completed
+                        ? "QA_ALREADY_ESTABLISHED"
+                        : "QA_OPERATION_REQUIRES_REVIEW",
+                    createdIssueCount: state.createdIssueCount,
+                    existingIssueCount: state.existingIssueCount,
+                    failedActionCount: state.failedActionCount,
+                    operationState: state.status,
+                    historicalOperation: true,
+                    foodSafetyApproval: false,
+                    productReleaseAuthorized: false
+                });
+
+                return;
+            }
 
             if (!response.success) {
                 setError(getMessage(response));
@@ -366,7 +393,9 @@ export default function SecureQACreation({
                         <strong>
                             {result.status === "NO_CHANGE"
                                 ? "No QA tasks required"
-                                : result.success
+                                : result.status === "QA_ALREADY_ESTABLISHED"
+                                    ? "QA workflow already established"
+                                    : result.success
                                     ? "QA operation completed"
                                     : "QA operation requires attention"
                             }
@@ -376,12 +405,12 @@ export default function SecureQACreation({
                     {result.status !== "NO_CHANGE" && (
                         <div className="secure-qa-metrics">
                             <div>
-                                <span>Created</span>
+                                <span>{result.historicalOperation ? "Previously created" : "Created"}</span>
                                 <strong>{result.createdIssueCount ?? "-"}</strong>
                             </div>
 
                             <div>
-                                <span>Existing</span>
+                                <span>{result.historicalOperation ? "Previously reused" : "Existing"}</span>
                                 <strong>{result.existingIssueCount ?? "-"}</strong>
                             </div>
 
@@ -389,6 +418,21 @@ export default function SecureQACreation({
                                 <span>Failed</span>
                                 <strong>{result.failedActionCount ?? "-"}</strong>
                             </div>
+                        </div>
+                    )}
+
+                    {result.historicalOperation && (
+                        <div className={
+                            result.success
+                                ? "secure-qa-governance"
+                                : "secure-qa-error"
+                        }>
+                            <ShieldCheck size={18} />
+                            <span>
+                                {result.success
+                                    ? "Duplicate protection is active. These counts describe the previous creation operation. Open QA Workflows to verify current Jira task statuses."
+                                    : "This operation requires reconciliation. Check the existing Jira tasks before taking further action. Automatic recovery is disabled."}
+                            </span>
                         </div>
                     )}
 

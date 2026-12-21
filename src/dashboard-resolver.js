@@ -1,4 +1,31 @@
 import {
+    inspectStagedDataset,
+    analyzeStagedDataset
+} from "./staged-impact.js";
+
+import {
+    prepareManufacturingImport,
+    executeManufacturingImport
+} from "./secure-manufacturing-import.js";
+
+import {
+    validateManufacturingDataset
+} from "./manufacturing-validation.js";
+
+import {
+    convertManufacturingCSV
+} from "./manufacturing-import.js";
+
+
+import {
+    getProjectSetupStatus,
+    configureQAProject
+} from "./project-config.js";
+import {
+    prepareDatasetInitialization,
+    executeDatasetInitialization
+} from "./secure-initialization.js";
+import {
     prepareSpecificationRegistration,
     executeSpecificationRegistration
 } from "./secure-specification.js";
@@ -234,6 +261,104 @@ resolver.define(
             context
         );
     }
+);
+
+resolver.define(
+    "prepareDatasetInitialization",
+    async ({ payload, context }) => {
+        return await prepareDatasetInitialization(
+            payload,
+            context
+        );
+    }
+);
+
+resolver.define(
+    "executeDatasetInitialization",
+    async ({ payload, context }) => {
+        return await executeDatasetInitialization(
+            payload,
+            context
+        );
+    }
+);
+
+resolver.define(
+    "getProjectSetupStatus",
+    async ({ context }) => {
+        return await getProjectSetupStatus(context);
+    }
+);
+
+resolver.define(
+    "configureQAProject",
+    async ({ payload, context }) => {
+        return await configureQAProject(payload, context);
+    }
+);
+
+defineProtectedRead(
+    "validateManufacturingData",
+    async () => {
+        const record = await getStoredDataset();
+
+        if (!record) {
+            return {
+                success: false,
+                status: "DATASET_NOT_INITIALIZED"
+            };
+        }
+
+        return {
+            ...validateManufacturingDataset(record.dataset),
+            datasetVersion: record.datasetVersion
+        };
+    }
+);
+
+resolver.define(
+    "previewManufacturingImport",
+    async ({ payload, context }) => {
+        const access = await getUserCapabilities(context);
+
+        if (
+            access.success !== true ||
+            access.authenticated !== true ||
+            access.canInitializeDataset !== true
+        ) {
+            return {
+                success: false,
+                status: "WRITE_ACCESS_DENIED",
+                recordsModified: false
+            };
+        }
+
+        return convertManufacturingCSV(payload);
+    }
+);
+
+resolver.define(
+    "prepareManufacturingImport",
+    async ({ payload, context }) =>
+        prepareManufacturingImport(payload, context)
+);
+
+resolver.define(
+    "executeManufacturingImport",
+    async ({ payload, context }) =>
+        executeManufacturingImport(payload, context)
+);
+
+resolver.define(
+    "inspectStagedDataset",
+    async ({ payload, context }) =>
+        inspectStagedDataset(payload, context)
+);
+
+resolver.define(
+    "analyzeStagedDataset",
+    async ({ payload, context }) =>
+        analyzeStagedDataset(payload, context)
 );
 
 export const handler = resolver.getDefinitions();

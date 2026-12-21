@@ -1,0 +1,16 @@
+﻿id,name,supplierId,currentSpecVersion,currentAllergens,sourceReference
+ING-501,Mediterranean Seasoning,SUP-501,1.2,milk,SPEC-501-v1.2
+ING-502,Barbecue Seasoning,SUP-501,1.0,soy,SPEC-502-v1.0
+ING-503,Herb Seasoning,SUP-501,1.1,none,SPEC-503-v1.1
+ING-504,Milk Powder,SUP-502,2.1,milk,SPEC-504-v2.1
+ING-505,Cheese Powder,SUP-502,1.3,milk,SPEC-505-v1.3
+ING-506,Whey Powder,SUP-502,1.0,milk,SPEC-506-v1.0
+ING-507,Wheat Flour,SUP-503,2.0,wheat,SPEC-507-v2.0
+ING-508,Corn Flour,SUP-503,1.1,none,SPEC-508-v1.1
+ING-509,Rice Flour,SUP-503,1.0,none,SPEC-509-v1.0
+ING-510,Soy Protein,SUP-504,1.4,soy,SPEC-510-v1.4
+ING-511,Peanut Flour,SUP-504,1.0,peanuts,SPEC-511-v1.0
+ING-512,Chickpea Flour,SUP-504,1.2,none,SPEC-512-v1.2
+ING-513,Sesame Seeds,SUP-505,1.0,sesame,SPEC-513-v1.0
+ING-514,Sunflower Oil,SUP-505,1.0,none,SPEC-514-v1.0
+ING-515,Sea Salt,SUP-505,1.0,none,SPEC-515-v1.0

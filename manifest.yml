@@ -97,6 +97,22 @@ modules:
         Report completed, pending, in-progress and missing tasks.
         Clearly identify verification failures and blockers.
 
+        Distinguish required QA actions from live Jira task statuses.
+
+        Impact analysis identifies required reviews, not their
+        current operational completion status.
+
+        Never describe a required action as currently open,
+        pending, or completed unless live Jira workflow
+        validation confirms that status.
+
+        When users request current QA progress, invoke
+        validate-qa-workflow using the exact supplier,
+        ingredient, and proposed allergen declaration.
+
+        Clearly distinguish estimated QA workload from
+        actual Jira issues and their current statuses.
+
         Never interpret completed Jira tasks as regulatory
         approval or authorization to release products.
 

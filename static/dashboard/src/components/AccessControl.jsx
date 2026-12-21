@@ -47,7 +47,7 @@ export default function AccessControl() {
         },
         {
             name: "Initialize manufacturing dataset",
-            allowed: false, unavailable: true
+            allowed: access?.success === true && access?.authenticated === true && access?.canInitializeDataset === true
         },
         {
             name: "Grant food safety approval",
@@ -146,7 +146,7 @@ export default function AccessControl() {
                 <Lock size={17} />
                 QA task creation requires verified Jira permissions,
                 explicit confirmation and single-use execution protection.
-                Specification registration requires project administrator permissions, explicit confirmation and registry concurrency protection. Dataset initialization remains disabled.
+                Specification registration requires project administrator permissions, explicit confirmation and registry concurrency protection. Demo dataset initialization requires project administrator permissions, explicit confirmation and non-overwriting storage protection.
                 External MCP tools cannot perform business-data writes.
             </div>
         </section>

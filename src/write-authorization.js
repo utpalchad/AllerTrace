@@ -1,9 +1,11 @@
-﻿import { getUserCapabilities } from "./authorization.js";
+import { getUserCapabilities } from "./authorization.js";
 
 const WRITE_CAPABILITIES = Object.freeze({
     "create-qa-issues": "canCreateQA",
+    "recover-qa-operation": "canRecoverQA",
     "register-specification-change": "canRegisterSpecification",
-    "initialize-dataset": "canInitializeDataset"
+    "initialize-dataset": "canInitializeDataset",
+    "stage-manufacturing-dataset": "canInitializeDataset"
 });
 
 export async function authorizeDashboardWrite(
@@ -54,6 +56,7 @@ export async function authorizeDashboardWrite(
             operation,
             requiredCapability,
             accountId: context.accountId,
+            projectKey: access.projectKey,
             foodSafetyApproval: false,
             productReleaseAuthorized: false
         };

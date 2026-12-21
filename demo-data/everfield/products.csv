@@ -1,0 +1,21 @@
+﻿id,name,recipeId,labelVersion,declaredAllergens
+SKU-501,Mediterranean Crackers 100g,REC-501,LBL-501-v1,"milk,wheat"
+SKU-502,Mediterranean Crackers 250g,REC-501,LBL-502-v1,"milk,wheat"
+SKU-503,Creamy Herb Crackers 100g,REC-502,LBL-503-v1,"milk,wheat"
+SKU-504,Creamy Herb Crackers 250g,REC-502,LBL-504-v1,"milk,wheat"
+SKU-505,Cheese Corn Bites 80g,REC-503,LBL-505-v1,milk
+SKU-506,Cheese Corn Bites 200g,REC-503,LBL-506-v1,milk
+SKU-507,Sesame Rice Crisps 100g,REC-504,LBL-507-v1,"milk,sesame"
+SKU-508,Sesame Rice Crisps 250g,REC-504,LBL-508-v1,"milk,sesame"
+SKU-509,Barbecue Protein Chips 80g,REC-505,LBL-509-v1,soy
+SKU-510,Barbecue Protein Chips 200g,REC-505,LBL-510-v1,soy
+SKU-511,Peanut Energy Bites 50g,REC-506,LBL-511-v1,peanuts
+SKU-512,Peanut Energy Bites 150g,REC-506,LBL-512-v1,peanuts
+SKU-513,Herb Chickpea Crisps 80g,REC-507,LBL-513-v1,none
+SKU-514,Herb Chickpea Crisps 200g,REC-507,LBL-514-v1,none
+SKU-515,Classic Corn Puffs 80g,REC-508,LBL-515-v1,none
+SKU-516,Classic Corn Puffs 200g,REC-508,LBL-516-v1,none
+SKU-517,Cheese Wheat Biscuits 100g,REC-509,LBL-517-v1,"milk,wheat"
+SKU-518,Cheese Wheat Biscuits 250g,REC-509,LBL-518-v1,"milk,wheat"
+SKU-519,Mediterranean Protein Bites 80g,REC-510,LBL-519-v1,"milk,soy"
+SKU-520,Mediterranean Protein Bites 200g,REC-510,LBL-520-v1,"milk,soy"

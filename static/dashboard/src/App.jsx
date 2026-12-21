@@ -1,3 +1,4 @@
+import SetupWizard from "./components/SetupWizard";
 
 
 
@@ -41,8 +42,11 @@ const Specifications = lazy(() => import("./pages/Specifications"));
 const Simulation = lazy(() => import("./pages/Simulation"));
 const QAWorkflow = lazy(() => import("./pages/QAWorkflow"));
 
+const ManufacturingData = lazy(() => import("./pages/ManufacturingData"));
+
 const navigation = [
     { id: "overview", label: "Overview", icon: LayoutDashboard },
+    { id: "manufacturing", label: "Manufacturing Data", icon: Database },
     { id: "impact", label: "Impact Analysis", icon: Network },
     { id: "specifications", label: "Specifications", icon: FileStack },
     { id: "simulation", label: "What-if Simulator", icon: FlaskConical },
@@ -393,6 +397,8 @@ export default function App() {
 
                             </section>
 
+                            <SetupWizard onComplete={loadOverview} />
+
                             <CommandCentre onNavigate={setActivePage} />
 
                             <div className="metrics-grid">
@@ -578,7 +584,9 @@ export default function App() {
 
                         </motion.div>
 
-                    ) : activePage === "impact" ? (
+                    ) : activePage === "manufacturing" ? (
+        <ManufacturingData />
+    ) : activePage === "impact" ? (
         <ImpactAnalysis initialAllergens={analysisDeclaration} />
     ) : activePage === "specifications" ? (
         <Specifications
