@@ -1,4 +1,14 @@
 import {
+    inspectStagedDataset,
+    analyzeStagedDataset
+} from "./staged-impact.js";
+
+import {
+    prepareManufacturingImport,
+    executeManufacturingImport
+} from "./secure-manufacturing-import.js";
+
+import {
     validateManufacturingDataset
 } from "./manufacturing-validation.js";
 
@@ -325,6 +335,30 @@ resolver.define(
 
         return convertManufacturingCSV(payload);
     }
+);
+
+resolver.define(
+    "prepareManufacturingImport",
+    async ({ payload, context }) =>
+        prepareManufacturingImport(payload, context)
+);
+
+resolver.define(
+    "executeManufacturingImport",
+    async ({ payload, context }) =>
+        executeManufacturingImport(payload, context)
+);
+
+resolver.define(
+    "inspectStagedDataset",
+    async ({ payload, context }) =>
+        inspectStagedDataset(payload, context)
+);
+
+resolver.define(
+    "analyzeStagedDataset",
+    async ({ payload, context }) =>
+        analyzeStagedDataset(payload, context)
 );
 
 export const handler = resolver.getDefinitions();

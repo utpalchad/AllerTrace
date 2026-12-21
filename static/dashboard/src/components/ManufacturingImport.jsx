@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { invoke } from "@forge/bridge";
 import {
     Upload,
@@ -70,6 +70,10 @@ export default function ManufacturingImport() {
     const [error, setError] = useState("");
     const [busy, setBusy] = useState(false);
     const [access, setAccess] = useState(null);
+    const [sourceFiles, setSourceFiles] = useState(null);
+    const [prepared, setPrepared] = useState(null);
+    const [acknowledged, setAcknowledged] = useState(false);
+    const [saved, setSaved] = useState(null);
 
     useEffect(() => {
         invoke("getUserCapabilities")
@@ -86,7 +90,17 @@ export default function ManufacturingImport() {
         template => files[template.key]
     );
 
+    function clearImportState() {
+        setSourceFiles(null);
+        setPrepared(null);
+        setAcknowledged(false);
+        setSaved(null);
+    }
+
     function selectFile(key, file) {
+        if (busy) return;
+
+        clearImportState();
         setResult(null);
         setError("");
 
@@ -122,6 +136,7 @@ export default function ManufacturingImport() {
         if (!allowed || !ready || busy) return;
 
         setBusy(true);
+        clearImportState();
         setResult(null);
         setError("");
 
@@ -142,11 +157,110 @@ export default function ManufacturingImport() {
 
             setResult(response);
 
+            if (response?.success === true) {
+                setSourceFiles(payload);
+            }
+
         } catch {
             setError("Unable to validate the uploaded files.");
         } finally {
             setBusy(false);
         }
+    }
+
+    async function prepareImport() {
+        if (!allowed || !sourceFiles || busy) return;
+
+        setBusy(true);
+        setError("");
+        setPrepared(null);
+        setAcknowledged(false);
+        setSaved(null);
+
+        try {
+            const response = await invoke(
+                "prepareManufacturingImport",
+                sourceFiles
+            );
+
+            if (
+                response?.success === true &&
+                response.status === "STAGED_DATASET_ALREADY_EXISTS"
+            ) {
+                setSaved(response);
+                return;
+            }
+
+            if (
+                response?.success !== true ||
+                response.status !== "STAGED_IMPORT_PREPARED" ||
+                !response.confirmationToken ||
+                !response.datasetId
+            ) {
+                setError(
+                    response?.status || "Import preparation failed."
+                );
+                return;
+            }
+
+            setPrepared(response);
+
+        } catch {
+            setError("Unable to prepare the secure import.");
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function confirmImport() {
+        if (
+            !allowed ||
+            !prepared ||
+            !sourceFiles ||
+            !acknowledged ||
+            busy
+        ) return;
+
+        setBusy(true);
+        setError("");
+
+        try {
+            const response = await invoke(
+                "executeManufacturingImport",
+                {
+                    confirmationToken: prepared.confirmationToken,
+                    files: sourceFiles
+                }
+            );
+
+            if (
+                response?.success === true &&
+                [
+                    "STAGED_DATASET_SAVED",
+                    "STAGED_DATASET_ALREADY_EXISTS"
+                ].includes(response.status)
+            ) {
+                setSaved(response);
+            } else {
+                setError(
+                    response?.status || "Secure import failed."
+                );
+            }
+
+        } catch {
+            setError(
+                "Import result could not be verified. Prepare a new import to check its status."
+            );
+        } finally {
+            setPrepared(null);
+            setAcknowledged(false);
+            setBusy(false);
+        }
+    }
+
+    function cancelImport() {
+        setPrepared(null);
+        setAcknowledged(false);
     }
 
     return (
@@ -166,7 +280,7 @@ export default function ManufacturingImport() {
             <div className="manufacturing-import-notice">
                 <ShieldCheck size={20} />
                 <div>
-                    <strong>Preview-only mode</strong>
+                    <strong>Isolated dataset storage</strong>
                     <p>
                         Existing manufacturing records will not
                         be modified. Use fictional data for this
@@ -180,7 +294,7 @@ export default function ManufacturingImport() {
             ) : !allowed ? (
                 <div className="manufacturing-warning">
                     <AlertTriangle size={20} />
-                    Import preview requires verified project
+                    Manufacturing import requires verified project
                     administrator permissions.
                 </div>
             ) : (
@@ -238,7 +352,7 @@ export default function ManufacturingImport() {
                     >
                         <ShieldCheck size={17} />
                         {busy
-                            ? "Validating dataset..."
+                            ? "Processing request..."
                             : "Validate and preview dataset"}
                     </button>
                 </>
@@ -347,9 +461,138 @@ export default function ManufacturingImport() {
                         )
                     )}
 
+                    {result.success && allowed && sourceFiles && !prepared && !saved && (
+                        <button
+                            className="primary-button"
+                            disabled={busy}
+                            onClick={prepareImport}
+                        >
+                            <ShieldCheck size={18} />
+                            Prepare secure import
+                        </button>
+                    )}
+
+                    {prepared && (
+                        <section className="panel staged-import-confirmation">
+                            <div className="panel-heading">
+                                <div>
+                                    <p className="eyebrow">
+                                        CONTROLLED EXECUTION
+                                    </p>
+                                    <h2>Confirm dataset storage</h2>
+                                    <p>
+                                        Save an isolated manufacturing dataset
+                                        without replacing active records.
+                                    </p>
+                                </div>
+                                <ShieldCheck size={24} />
+                            </div>
+
+                            <div className="manufacturing-import-notice">
+                                <AlertTriangle size={20} />
+                                <div>
+                                    <strong>Human confirmation required</strong>
+                                    <p>
+                                        This dataset will be staged.
+                                        Existing manufacturing records and
+                                        Jira tasks will remain unchanged.
+                                    </p>
+                                </div>
+                            </div>
+
+                            <p>
+                                <strong>Dataset identifier:</strong>
+                            </p>
+
+                            <code style={{ overflowWrap: "anywhere" }}>
+                                {prepared.datasetId}
+                            </code>
+
+                            {prepared.expiresAt && (
+                                <p>
+                                    Confirmation expires:{" "}
+                                    {new Date(prepared.expiresAt).toLocaleString()}
+                                </p>
+                            )}
+
+                            <div className="import-counts">
+                                {Object.entries(
+                                    prepared.recordCounts || {}
+                                ).map(([key, value]) => (
+                                    <article key={key}>
+                                        <span>{key}</span>
+                                        <strong>{value}</strong>
+                                    </article>
+                                ))}
+                            </div>
+
+                            <label className="staged-import-acknowledgment">
+                                <input
+                                    type="checkbox"
+                                    checked={acknowledged}
+                                    disabled={busy}
+                                    onChange={event =>
+                                        setAcknowledged(event.target.checked)
+                                    }
+                                />
+                                <span>
+                                    I have reviewed these records and
+                                    authorize storage as an isolated dataset.
+                                    This is not food safety approval.
+                                </span>
+                            </label>
+
+                            <div className="staged-import-actions">
+                                <button
+                                    className="primary-button"
+                                    disabled={!acknowledged || busy}
+                                    onClick={confirmImport}
+                                >
+                                    <ShieldCheck size={18} />
+                                    {busy
+                                        ? "Saving dataset..."
+                                        : "Confirm and save dataset"}
+                                </button>
+
+                                <button
+                                    className="text-button"
+                                    disabled={busy}
+                                    onClick={cancelImport}
+                                >
+                                    Cancel
+                                </button>
+                            </div>
+                        </section>
+                    )}
+
+                    {saved && (
+                        <div className="manufacturing-valid">
+                            <FileCheck size={24} />
+                            <div>
+                                <strong>
+                                    {saved.status === "STAGED_DATASET_ALREADY_EXISTS"
+                                        ? "Dataset already saved"
+                                        : "Manufacturing dataset saved"}
+                                </strong>
+
+                                <p>{saved.status}</p>
+
+                                <p style={{ overflowWrap: "anywhere" }}>
+                                    Dataset: {saved.datasetId}
+                                </p>
+
+                                <p>
+                                    Active manufacturing records remain unchanged.
+                                    Human QA review remains mandatory.
+                                </p>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="manufacturing-import-notice">
                         <ShieldCheck size={18} />
-                        No persistent writes performed.
+                        Preview does not write records.
+                        Saved datasets remain isolated.
                         Structural validation is not food safety approval.
                     </div>
                 </div>

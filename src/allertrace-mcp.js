@@ -84,7 +84,7 @@ const DEMO_DATA = {
 
 
 // Convert the supplied allergen string into a normalized list.
-function parseAllergens(value) {
+export function parseAllergens(value) {
     if (
         typeof value !== "string" ||
         !value.trim() ||
@@ -145,7 +145,7 @@ async function loadManufacturingDataset() {
     return record;
 }
 
-function calculateSupplierImpact(supplierId, ingredientId, newAllergens, datasetRecord) {
+export function calculateSupplierImpact(supplierId, ingredientId, newAllergens, datasetRecord) {
   const dataset = datasetRecord.dataset;
   const supplier = dataset.suppliers.find(
     item => item.id === supplierId
@@ -258,7 +258,7 @@ const qaActions = [];
 
 if (hasDeclarationChange) {
     qaActions.push({
-        actionId: "QA-SUPPLIER-104",
+        actionId: datasetRecord.dataMode === "STAGED_MANUFACTURING_DATA" ? `QA-${supplierId}-${ingredientId}-SPEC` : "QA-SUPPLIER-104",
         type: "SUPPLIER_SPECIFICATION_REVIEW",
         description: "Verify the revised supplier ingredient specification.",
         status: "OPEN"

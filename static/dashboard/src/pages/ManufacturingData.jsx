@@ -1,3 +1,4 @@
+import StagedDatasetAnalysis from "../components/StagedDatasetAnalysis";
 import { useEffect, useState } from "react";
 import { invoke } from "@forge/bridge";
 
@@ -284,6 +285,7 @@ export default function ManufacturingData() {
                         </p>
                     </section>
                     <ManufacturingImport />
+<StagedDatasetAnalysis />
                 </>
             )}
         </div>

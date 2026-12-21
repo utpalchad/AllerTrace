@@ -4,7 +4,8 @@ const WRITE_CAPABILITIES = Object.freeze({
     "create-qa-issues": "canCreateQA",
     "recover-qa-operation": "canRecoverQA",
     "register-specification-change": "canRegisterSpecification",
-    "initialize-dataset": "canInitializeDataset"
+    "initialize-dataset": "canInitializeDataset",
+    "stage-manufacturing-dataset": "canInitializeDataset"
 });
 
 export async function authorizeDashboardWrite(

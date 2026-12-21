@@ -1,4 +1,4 @@
-﻿/* AllerTrace Enterprise Design System */
+/* AllerTrace Enterprise Design System */
 
 :root {
     --at-canvas: #f4f6f9;
@@ -566,4 +566,41 @@ textarea:focus-visible {
     .skeleton-line {
         animation: none;
     }
+}
+
+/* Secure manufacturing import */
+
+.staged-import-confirmation {
+    margin-top: 24px;
+    padding: 24px;
+    border: 1px solid #cbd5e1;
+    border-radius: 12px;
+}
+
+.staged-import-acknowledgment {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin: 20px 0;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    line-height: 1.6;
+    cursor: pointer;
+}
+
+.staged-import-acknowledgment input {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    margin-top: 4px;
+    accent-color: #2563eb;
+}
+
+.staged-import-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
 }
