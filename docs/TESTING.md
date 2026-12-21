@@ -11,7 +11,7 @@ development environment.
 
 ## 2. Automated Testing
 
-The recorded automated test run passed 52 of 52 tests.
+An earlier recorded automated test run passed 52 of 52 tests. The latest regression run on December 21, 2026 passed 161 of 161 tests.
 
 Test suites cover:
 
@@ -142,7 +142,7 @@ Current verification does not establish:
 - Complete penetration testing coverage.
 - Exactly-once distributed business execution.
 - Comprehensive regulatory compliance.
-- Fresh-install provisioning readiness.
+- Continued fresh-install provisioning and production distribution verification.
 - Native Rovo end-to-end functionality.
 
 See [Limitations and Roadmap](LIMITATIONS.md)
@@ -151,4 +151,40 @@ for additional details.
 AllerTrace supports qualified human QA decisions.
 It does not grant food safety approval or authorize
 product release.
+
+
+
+## Latest Release Verification - December 21, 2026
+
+| Verification | Result |
+| --- | --- |
+| Automated tests | 161 passed |
+| Failed tests | 0 |
+| Skipped tests | 0 |
+| Frontend compilation | Successful |
+| Modules transformed | 3459 |
+| Build duration | 793 ms |
+| Forge lint | No issues found |
+| Development installations | 2 |
+
+### Additional live verification
+
+- Native Rovo impact analysis and simulation.
+- Native Rovo live Jira workflow verification.
+- Configurable Jira project onboarding.
+- Secure demonstration dataset initialization.
+- Validated manufacturing CSV imports.
+- Isolated staged dataset retrieval and analysis.
+- Everfield allergen addition and removal scenarios.
+- Alternative ingredient allergen retention.
+- HTML and JSON assessment downloads.
+
+Historical evidence remains applicable to the specific
+development versions and scenarios originally tested.
+
+Local tests emit non-blocking module-format warnings.
+Some authorization-denial tests encounter unavailable
+Forge runtime services locally and verify fail-closed behavior.
+
+These results do not constitute independent security certification.
 

@@ -22,14 +22,21 @@ Implemented capabilities include:
 - Operation-specific concurrency protection.
 - Operational audit history.
 - Six external MCP tools.
-- Seven dashboard modules.
+- Eight dashboard modules.
+- Native Rovo AI agent with three deterministic actions.
+- Validated five-file manufacturing CSV imports.
+- Fingerprinted and isolated staged dataset storage.
+- Alternative ingredient allergen retention analysis.
+- Printable HTML and structured JSON assessment exports.
+- Configurable Jira project onboarding.
+- Controlled demonstration dataset initialization.
 
 These capabilities were exercised in a seeded
 development environment.
 
 ## 2. Manufacturing Data Limitations
 
-The current dataset contains:
+The active seeded demonstration dataset contains:
 
 - One supplier.
 - One defined ingredient.
@@ -50,18 +57,30 @@ approved labels and reliable dependency relationships.
 
 ## 3. Dataset Provisioning
 
-The demonstrated development installation contains
-a previously initialized persistent dataset.
+Controlled fresh-install provisioning is implemented
+through the authenticated dashboard setup wizard.
 
-Fresh-install dataset initialization is currently
-disabled through the exposed application interfaces.
+Authorized administrators can configure a Jira QA
+project and initialize synthetic demonstration data.
 
-A controlled provisioning workflow is required
-before general distribution.
+Fresh-install onboarding has been exercised in a
+separate development tenant.
+
+The Manufacturing Data module also supports validated
+CSV imports into isolated staged storage.
+
+The fictional Everfield dataset contains 5 suppliers,
+15 ingredients, 10 recipes, 20 finished products
+and 29 ingredient-recipe relationships.
+
+Imported datasets do not replace the active dataset
+or automatically create Jira QA tasks.
+
+Production distribution and independent installation
+verification remain outstanding.
 
 A successful installation alone does not guarantee
 that manufacturing analysis is immediately available.
-
 ## 4. Regulatory Limitations
 
 AllerTrace does not currently implement comprehensive
@@ -123,8 +142,21 @@ authenticated development clients.
 
 Six read-oriented tools are exposed.
 
-The native Rovo agent is declared in the manifest,
-but native Rovo end-to-end execution remains unverified.
+The native AllerTrace AI Rovo agent is implemented
+and has been exercised in a development tenant.
+
+Verified scenarios include deterministic impact
+analysis, hypothetical simulations and live Jira
+QA workflow verification.
+
+Native Rovo and external MCP currently analyze
+the active manufacturing dataset.
+
+Imported staged datasets are analyzed through
+the authenticated dashboard.
+
+Rovo availability depends on tenant access.
+Production-environment verification remains outstanding.
 
 Automatic agent skill discovery is client-dependent.
 
@@ -167,19 +199,24 @@ Status: Implemented and development-tested.
 - Persistent specification history.
 - External MCP integration.
 - Enterprise-style dashboard.
+- Native Rovo AI integration.
+- Controlled fresh-install onboarding.
+- Isolated manufacturing dataset imports.
+- Alternative allergen source analysis.
+- HTML and JSON assessment exports.
 
 ### Phase 2: Production Hardening
 
 Status: Proposed.
 
-- Controlled dataset provisioning.
+- Production-scale manufacturing dataset provisioning.
 - Automated lock recovery.
 - Distributed reconciliation workflows.
 - Stronger authorization boundaries.
 - Improved audit integrity.
 - Automated browser regression testing.
 - Independent security assessment.
-- Native Rovo end-to-end verification.
+- Broader native Rovo authorization and production verification.
 
 ### Phase 3: Enterprise Integration
 
@@ -225,4 +262,24 @@ certification is claimed.
 
 Food safety approval and product release authorization
 remain outside the application's supported capabilities.
+
+
+
+## 11. Assessment Export Limitations
+
+HTML and JSON assessment downloads have been
+exercised in the development environment.
+
+Reports are decision-support evidence, not signed
+compliance certificates.
+
+The application does not independently verify
+supplier document authenticity or report integrity
+after export.
+
+Allergen analysis is change-specific rather than
+a comprehensive finished-product allergen audit.
+
+Retained allergen evidence depends on the completeness
+and accuracy of the imported manufacturing records.
 
